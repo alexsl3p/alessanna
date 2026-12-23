@@ -537,6 +537,7 @@
     "groupOther": "Muu"
   },
   "reception": {
+    "editWorkSchedule": "Töögraafik",
     "scheduleSaveError": "Graafiku muutmine ebaõnnestus. Proovi uuesti.",
     "loginTitle": "Töötaja sisselogimine",
     "sessionRole": "Seanss",
