@@ -116,12 +116,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const token = readDeviceToken();
       setHasDeviceToken(Boolean(token));
 
-      /* Если уже есть сохранённый staffMember — значит прошлую сессию завершали
-       * корректно (например, пользователь свернул и открыл вкладку заново).
-       * Не лезем в сеть, показываем мгновенно. */
+      /* A saved profile supports offline reopening. For an existing email
+       * session, refresh its roles before rendering protected screens. */
       if (stored) {
+        // Retain the cached profile offline, but an email login can have
+        // new server-side roles (e.g. worker -> reception). Re-read the profile
+        // through its authenticated RPC, not through an unverified staff id.
+        let current = stored;
+        if (isSupabaseConfigured()) {
+          try {
+            const { data: { session } } = await supabaseAuth.auth.getSession();
+            if (session) {
+              const { data, error } = await supabaseAuth.rpc("staff_get_by_auth_email");
+              if (!error && data?.status === "ok" && data.staff &&
+                  String(data.staff.id) === stored.id) {
+                current = staffTableRowToMember(data.staff);
+                if (!cancelled) localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+              }
+            }
+          } catch { /* Offline: keep the previously signed-in profile. */ }
+        }
         if (!cancelled) {
-          setStaffMember(stored);
+          setStaffMember(current);
           setLoading(false);
         }
         return;

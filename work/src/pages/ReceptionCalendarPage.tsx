@@ -135,13 +135,15 @@ export function ReceptionCalendarPage() {
     ]);
 
     if (st.data) {
-      const normalized = (st.data as Record<string, unknown>[])
-        .filter((row) => !isStaffRowAdmin(row) && !isReceptionRow(row) && row.show_on_marketing_site !== false)
+      const masters = (st.data as Record<string, unknown>[])
+        .filter((row) => !isStaffRowAdmin(row) && !isReceptionRow(row))
         .map((r) => normalizeStaffMember(r as StaffMember));
-      setStaff(normalized);
+      // Public marketing visibility must not prevent an active master from
+      // being assigned a working day by reception or a manager.
+      setStaff(masters);
       setVisibleStaffIds((prev) => {
         if (prev.size > 0) return prev;
-        return new Set(normalized.map((m) => m.id));
+        return new Set(masters.map((m) => m.id));
       });
     }
     if (to.data) setTimeOff(to.data as StaffTimeOffRow[]);
@@ -370,6 +372,15 @@ export function ReceptionCalendarPage() {
             <>
               <div className="fixed inset-0 z-40" onClick={() => setShowSettingsMenu(false)} />
               <div className="absolute right-0 top-full z-50 mt-1 w-56 overflow-hidden rounded-xl border border-line/15 bg-panel shadow-xl">
+                <button
+                  onClick={(event) => {
+                    handleDayHeaderClick(cursor, event.clientX, event.clientY);
+                    setShowSettingsMenu(false);
+                  }}
+                  className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-fg transition-colors ${navHover}`}
+                >
+                  {t("reception.editWorkSchedule", { defaultValue: "Рабочий график" })}
+                </button>
                 <button
                   onClick={() => { if (canManage) { setShowSettings(true); setShowSettingsMenu(false); } }}
                   disabled={!canManage}

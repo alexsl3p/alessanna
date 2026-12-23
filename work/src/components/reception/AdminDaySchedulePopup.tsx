@@ -36,9 +36,9 @@ export function AdminDaySchedulePopup({ day, anchorX, anchorY, allStaff, workDat
   const [optimisticHoliday, setOptimisticHoliday] = useState<boolean | null>(null);
   const hueMap = buildStaffHueMap(allStaff.map((m) => m.id));
 
-  const popupW = 272;
+  const popupW = Math.min(272, window.innerWidth - 16);
   const x = Math.max(8, Math.min(anchorX + 8, window.innerWidth - popupW - 8));
-  const y = Math.min(anchorY, window.innerHeight - 460);
+  const y = Math.max(8, Math.min(anchorY, window.innerHeight - 460));
   const dateStr = format(day, "yyyy-MM-dd");
   const uiLocale = i18n.language === "et" ? "et-EE" : "ru-RU";
   const dayLabel = day.toLocaleString(uiLocale, { weekday: "long", day: "numeric", month: "long" });
@@ -104,12 +104,14 @@ export function AdminDaySchedulePopup({ day, anchorX, anchorY, allStaff, workDat
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
       <div
-        className="fixed z-50 overflow-hidden rounded-xl bg-panel shadow-2xl ring-1 ring-line/15"
-        style={{ left: x, top: y, width: popupW }}
+        role="dialog"
+        aria-label={dayLabel}
+        className="fixed z-50 flex flex-col overflow-hidden rounded-xl bg-panel shadow-2xl ring-1 ring-line/15"
+        style={{ left: x, top: y, width: popupW, maxHeight: window.innerHeight - y - 8 }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-line/15 px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between border-b border-line/15 px-4 py-3">
           <span className="text-sm font-medium capitalize text-fg">{dayLabel}</span>
           <button
             type="button"
@@ -160,7 +162,7 @@ export function AdminDaySchedulePopup({ day, anchorX, anchorY, allStaff, workDat
         )}
 
         {/* Staff list */}
-        <div className="px-1 py-2">
+        <div className="min-h-0 overflow-y-auto px-1 py-2">
           {saveError && (
             <p role="alert" className="px-3 pb-2 text-sm text-rose-500">
               {t("reception.scheduleSaveError")}
