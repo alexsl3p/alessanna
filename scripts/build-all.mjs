@@ -71,7 +71,7 @@ fs.mkdirSync(dist, { recursive: true });
 
 // Root HTML pages
 for (const f of [
-  "index.html", "404.html", "cookies.html", "privacy.html",
+  "index.html", "404.html", "cookies.html", "privacy.html", "unsubscribe.html",
   "en.html", "et.html", "ru.html",
   "kinkekaart.jpg",
 ]) cp(f);
@@ -80,7 +80,7 @@ for (const f of [
 for (const f of [
   "styles.css", "legal.css",
   "script.js", "site-reviews.js", "catalog-i18n.js",
-  "cookie-consent.js", "translations.js", "legal-renderer.js",
+  "cookie-consent.js", "translations.js", "legal-renderer.js", "unsubscribe.js",
   "supabase-public-config.js",
 ]) cp(f);
 

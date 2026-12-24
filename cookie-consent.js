@@ -166,6 +166,8 @@
 
   var STRINGS = {
     ru: {
+      emailOptIn: "При записи я хочу получать поздравления, новости и предложения по e-mail.",
+      emailOptInHint: "Только при отправке записи с e-mail. Не связано с выбором cookies.",
       title: "Куки и приватность",
       lead:
         "Мы используем cookie, чтобы сайт работал и чтобы понять, какие услуги " +
@@ -185,6 +187,8 @@
       settings: "Настройки cookie",
     },
     et: {
+      emailOptIn: "Broneerimisel soovin saada õnnitlusi, uudiseid ja pakkumisi e-posti teel.",
+      emailOptInHint: "Ainult e-posti aadressiga broneeringu saatmisel. Küpsiste valikust sõltumatu.",
       title: "Küpsised ja privaatsus",
       lead:
         "Kasutame küpsiseid, et sait töötaks ja et mõista, milliseid teenuseid " +
@@ -204,6 +208,8 @@
       settings: "Küpsiste seaded",
     },
     en: {
+      emailOptIn: "When booking, I would like to receive holiday greetings, news and offers by email.",
+      emailOptInHint: "Only when you submit a booking with your email. Independent of cookie preferences.",
       title: "Cookies & privacy",
       lead:
         "We use cookies so the site works and to understand which services " +
@@ -225,6 +231,8 @@
   };
 
   function getLang() {
+    var route = (location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
+    if (route === "ru" || route === "et" || route === "en") return route;
     var html = (document.documentElement.getAttribute("lang") || "ru").toLowerCase().slice(0, 2);
     if (html === "et" || html === "en") return html;
     return "ru";
@@ -293,6 +301,24 @@
       ' <a href="/privacy.html">' + T.privacyLink + "</a>" +
       ' / <a href="/cookies.html">' + T.cookieLink + "</a>." +
       "</p>";
+    // This is an explicit preference for the booking form, not a cookie category
+    // and not a stored mailing consent until a booking with an email succeeds.
+    var emailChoice = document.createElement("input");
+    emailChoice.type = "checkbox";
+    emailChoice.id = "alsnn-email-opt-in";
+    var emailLabel = document.createElement("label");
+    emailLabel.htmlFor = emailChoice.id;
+    var emailText = document.createElement("span");
+    emailText.textContent = T.emailOptIn;
+    var emailHint = document.createElement("span");
+    emailHint.textContent = T.emailOptInHint;
+    emailLabel.appendChild(emailText);
+    emailLabel.appendChild(emailHint);
+    var emailRow = document.createElement("div");
+    emailRow.className = "alsnn-consent__cat";
+    emailRow.appendChild(emailChoice);
+    emailRow.appendChild(emailLabel);
+    left.appendChild(emailRow);
     inner.appendChild(left);
 
     var actions = document.createElement("div");
@@ -362,6 +388,10 @@
     inner.appendChild(panel);
 
     function commit(cats) {
+      if (emailChoice.checked) {
+        var bookingChoice = document.querySelector('#booking-form [name="email_marketing_consent"]');
+        if (bookingChoice) bookingChoice.checked = true;
+      }
       var p = writeConsent(cats);
       var cookieId = ensureCookieId();
       recordConsent(cookieId, cats);
