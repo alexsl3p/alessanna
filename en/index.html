@@ -59,7 +59,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20260620giftsmall" />
+  <link rel="stylesheet" href="/styles.css?v=20261224consent" />
   <script src="/translations.js?v=20260517b" defer></script>
   <script src="/catalog-i18n.js?v=20260517" defer></script>
 </head>
@@ -502,6 +502,12 @@
                 <span>E-mail</span>
                 <input type="email" name="email" autocomplete="email" placeholder="anna@example.com" />
               </label>
+              <label class="booking-email-consent">
+                <input type="checkbox" name="email_marketing_consent" value="yes" />
+                <span><span data-i18n="site.emailConsent">Я согласен(на) получать поздравления, новости и предложения AlesSanna по e-mail.</span>
+                  <small data-i18n="site.emailConsentHint">Необязательно. Отказаться можно в любое время.</small>
+                </span>
+              </label>
               <button class="btn btn-primary booking-submit" type="submit" data-i18n="site.formSubmit">Book</button>
             </form>
           </div>
@@ -587,7 +593,7 @@
        в БД (client_record_consent) и предоставляет глобальный API
        window.AlesSannaConsent. Должен загружаться ПОСЛЕ supabase-public-config.js,
        но не блокировать рендер — поэтому defer. -->
-  <script src="/cookie-consent.js?v=20260420a" defer></script>
+  <script src="/cookie-consent.js?v=20261224consent" defer></script>
   <!-- admin preview helper: ?admin=1 включает диагностические подсказки в углу,
        ?admin=0 выключает. Все «admin only» сообщения по умолчанию скрыты от клиентов
        через CSS, видны только когда body[data-admin-preview="1"]. -->
@@ -596,6 +602,6 @@
   <script type="module" src="/site-team.mjs?v=20260610b"></script>
   <script type="module" src="/site-builder.mjs"></script>
   <script type="module" src="/site-support-chat.mjs"></script>
-  <script src="/script.js?v=20260617gift3d" defer></script>
+  <script src="/script.js?v=20261224consent" defer></script>
 </body>
 </html>

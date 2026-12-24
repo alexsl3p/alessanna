@@ -4537,7 +4537,7 @@
     /** Цепочка услуг (picked[] в dock) + Supabase RPC. Возвращает Promise, который резолвится
      *  в { handled: true, ok: true/false }. Если конфиг Supabase недоступен и запасной
      *  путь тоже провалился — резолвится в { handled: false } и caller идёт в mailto. */
-    function trySubmitViaBookChain(nameVal, phoneVal, noteVal, emailVal) {
+    function trySubmitViaBookChain(nameVal, phoneVal, noteVal, emailVal, emailConsent) {
       var chainApi = globalThis.__SITE_BOOKING_CHAIN__;
       var items = chainApi && typeof chainApi.getItems === "function" ? chainApi.getItems() : [];
 
@@ -4571,7 +4571,16 @@
 
       var payload = chainBookingPayload(items, startIso, nameVal, phoneVal, noteVal, emailVal);
 
-      return fetch(cfg.url + "/rest/v1/rpc/public_book_chain", {
+      // Only a separately selected checkbox enables the consent route.
+      // The old booking RPC remains unchanged for everyone else and the CRM.
+      var rpcName = "public_book_chain";
+      if (emailConsent) {
+        rpcName = "public_book_chain_with_email_consent";
+        delete payload.p_source;
+        delete payload.p_created_by_staff_id;
+        payload.p_email_consent = true;
+      }
+      return fetch(cfg.url + "/rest/v1/rpc/" + rpcName, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -4649,9 +4658,21 @@
         return;
       }
 
+      var consentInput = bookingForm.querySelector('[name="email_marketing_consent"]');
+      var emailConsent = !!(consentInput && consentInput.checked);
+      if (emailConsent && (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal) || emailVal.length > 254)) {
+        showToast(pubT("site.emailConsentInvalid", "Enter a valid email address or untick the box."), "err");
+        bookingForm.querySelector('[name="email"]').focus();
+        return;
+      }
       /* 1) RPC public_book_chain → наш CRM-календарь. 2) Legacy API/mailto, если Supabase недоступен. */
-      trySubmitViaBookChain(nameVal, phoneVal, noteVal, emailVal).then(function (res) {
+      trySubmitViaBookChain(nameVal, phoneVal, noteVal, emailVal, emailConsent).then(function (res) {
         if (res && res.handled) return;
+        // Never silently claim the preference was saved via an unsupported fallback.
+        if (emailConsent) {
+          showToast(pubT("site.ui.networkError", "Please try again later."), "err");
+          return;
+        }
         continueLegacySubmit();
       });
 

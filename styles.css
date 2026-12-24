@@ -3156,6 +3156,32 @@ body.selection-dock-active.selection-dock-panel-collapsed #main {
   order: 10;
 }
 
+/* Separate, optional email consent. No effect on required booking fields. */
+.booking-form label.booking-email-consent {
+  order: 9;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+.booking-form .booking-email-consent input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 1.15rem;
+  margin-top: 0.15rem;
+  accent-color: #c4a574;
+}
+.booking-form label.booking-email-consent > span {
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text);
+}
+.booking-email-consent small { display: block; opacity: .8; margin-top: .2rem; }
+
 .booking-form label {
   display: grid;
   gap: 0.4rem;
